@@ -233,6 +233,35 @@
     .sub-formats { display: flex; gap: 6px; }
     .sub-formats button { padding: 5px 10px; font-size: 11px; }
 
+    /* PC広画面のみ：右サイド広告（公式サイズ300x250・1枠） */
+    .side-ad { display: none; }
+    @media (min-width: 1420px) {
+      .side-ad {
+        position: fixed;
+        right: 20px;
+        top: 50%;
+        transform: translateY(-50%);
+        z-index: 15;
+        display: block;
+        padding: 12px;
+        border: 1px solid var(--line);
+        border-radius: 14px;
+        background: var(--surface);
+        text-align: center;
+        box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45);
+      }
+      .side-ad .ad-label {
+        margin: 0 0 8px;
+        font-size: 11px;
+        color: var(--muted);
+      }
+      .side-ad .ad-frame {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+      }
+    }
+
     /* 下部：SEO・説明コンテンツ（ミニマル） */
     .info-section {
       max-width: 720px;
@@ -283,26 +312,6 @@
       margin-bottom: 4px;
     }
     .faq-item p { margin: 0; font-size: 13px; }
-
-    .ad-box {
-      margin-top: 28px;
-      padding: 14px 16px;
-      border: 1px solid var(--line);
-      border-radius: 12px;
-      background: var(--surface);
-      text-align: center;
-    }
-    .ad-label {
-      margin: 0 0 8px;
-      font-size: 11px;
-      color: var(--muted);
-    }
-    .ad-frame {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-    }
 
     footer {
       text-align: center;
@@ -416,6 +425,16 @@
     </section>
   </div>
 
+  <aside class="side-ad" aria-label="広告">
+    <p class="ad-label">PR（アフィリエイト広告を利用しています）</p>
+    <div class="ad-frame">
+      <a href="https://px.a8.net/svt/ejp?a8mat=4GT7ZY+CS8462+5V36+5ZU29" rel="nofollow">
+        <img border="0" width="300" height="250" alt="写真から作るオーダーメイドフィギュア digxipop" src="https://www29.a8.net/svt/bgt?aid=270101950773&wid=002&eno=01&mid=s00000027357001007000&mc=1">
+      </a>
+      <img border="0" width="1" height="1" src="https://www11.a8.net/0.gif?a8mat=4GT7ZY+CS8462+5V36+5ZU29" alt="">
+    </div>
+  </aside>
+
   <!-- 検索エンジン向け・使い方解説セクション -->
   <article class="info-section">
     <h2>MoodSnapとは？</h2>
@@ -449,16 +468,6 @@
     <div class="faq-item">
       <strong>料金はかかりますか？</strong>
       <p>すべての機能を完全無料・透かしなしで利用できます。</p>
-    </div>
-
-    <div class="ad-box" aria-label="広告">
-      <p class="ad-label">PR（アフィリエイト広告を利用しています）</p>
-      <div class="ad-frame">
-        <a href="https://px.a8.net/svt/ejp?a8mat=4GT7ZY+CS8462+5V36+5Z6WX" rel="nofollow">
-          <img border="0" width="120" height="60" alt="写真から作るオーダーメイドフィギュア digxipop" src="https://www24.a8.net/svt/bgt?aid=270101950773&wid=002&eno=01&mid=s00000027357001004000&mc=1">
-        </a>
-        <img border="0" width="1" height="1" src="https://www11.a8.net/0.gif?a8mat=4GT7ZY+CS8462+5V36+5Z6WX" alt="">
-      </div>
     </div>
   </article>
 
@@ -789,4 +798,6 @@
     applyPresetDefaults(currentPreset);
   </script>
 </body>
+</html>
+
 </html>
