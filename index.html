@@ -3,7 +3,30 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-  <title>MoodSnap</title>
+  <title>MoodSnap｜無料・登録不要のフィルム風＆チェキ風写真加工ツール</title>
+  <meta name="description" content="アプリ不要・ブラウザ完結の無料写真加工ツールMoodSnap。スマホの写真をワンタップでフィルム風・シネマティック・チェキ風に加工できます。端末内処理で画像は送信されないため安心・安全です。" />
+  <meta property="og:title" content="MoodSnap｜無料・登録不要のフィルム風＆チェキ風写真加工ツール" />
+  <meta property="og:description" content="スマホの写真をワンタップでフィルム風・シネマティック・チェキ風に加工。アプリ不要・端末内処理で安全なブラウザ完結ツール。" />
+  <meta property="og:type" content="website" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="theme-color" content="#09090b" />
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    "name": "MoodSnap",
+    "applicationCategory": "MultimediaApplication",
+    "operatingSystem": "All",
+    "description": "アプリ不要・端末内処理で安全に使える、フィルム風・シネマティック・チェキ風の無料写真加工Webアプリ。",
+    "offers": {
+      "@type": "Offer",
+      "price": "0",
+      "priceCurrency": "JPY"
+    }
+  }
+  </script>
+
   <style>
     :root {
       --bg: #09090b;
@@ -17,12 +40,13 @@
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
     html, body {
       margin: 0;
-      height: 100%;
       background: var(--bg);
       color: var(--text);
       font-family: -apple-system, BlinkMacSystemFont, "Inter", "Hiragino Sans", sans-serif;
+      line-height: 1.6;
     }
 
+    /* ファーストビュー：ツール本体 */
     .app {
       min-height: 100dvh;
       max-width: 1120px;
@@ -45,7 +69,7 @@
       z-index: 20;
     }
     .brand { display: flex; align-items: baseline; gap: 10px; }
-    .brand-name { font-size: 15px; font-weight: 600; letter-spacing: 0.04em; }
+    .brand-name { font-size: 15px; font-weight: 600; letter-spacing: 0.04em; margin: 0; }
     .brand-sub { font-size: 11px; color: var(--muted); }
     .header-actions { display: flex; align-items: center; gap: 8px; }
 
@@ -206,6 +230,65 @@
     .sub-formats { display: flex; gap: 6px; }
     .sub-formats button { padding: 5px 10px; font-size: 11px; }
 
+    /* 下部：SEO・説明コンテンツ（ミニマル） */
+    .info-section {
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 48px 20px 64px;
+      color: var(--muted);
+      font-size: 14px;
+      border-top: 1px solid var(--line);
+    }
+    .info-section h2 {
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--text);
+      margin: 32px 0 12px;
+    }
+    .info-section h2:first-child { margin-top: 0; }
+    .info-section p { margin: 0 0 12px; }
+    .info-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin: 16px 0 24px;
+    }
+    @media (max-width: 600px) {
+      .info-grid { grid-template-columns: 1fr; }
+    }
+    .info-card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 14px;
+    }
+    .info-card strong {
+      display: block;
+      color: var(--text);
+      font-size: 13px;
+      margin-bottom: 6px;
+    }
+    .info-card span { font-size: 12px; line-height: 1.5; }
+    .faq-item {
+      padding: 14px 0;
+      border-bottom: 1px solid var(--line);
+    }
+    .faq-item strong {
+      display: block;
+      color: var(--text);
+      font-size: 13px;
+      margin-bottom: 4px;
+    }
+    .faq-item p { margin: 0; font-size: 13px; }
+    footer {
+      text-align: center;
+      font-size: 12px;
+      color: var(--muted);
+      padding: 20px;
+      border-top: 1px solid var(--line);
+    }
+
+    /* 保存モーダル */
     .modal {
       position: fixed;
       inset: 0;
@@ -234,7 +317,7 @@
   <div class="app">
     <header>
       <div class="brand">
-        <span class="brand-name">MoodSnap</span>
+        <h1 class="brand-name">MoodSnap</h1>
         <span class="brand-sub">端末内処理・送信なし</span>
       </div>
       <div class="header-actions">
@@ -308,6 +391,46 @@
       </div>
     </section>
   </div>
+
+  <!-- 検索エンジン向け・使い方解説セクション -->
+  <article class="info-section">
+    <h2>MoodSnapとは？</h2>
+    <p>MoodSnap（ムードスナップ）は、スマホのブラウザ上で完結する無料の写真加工ツールです。アプリのインストールや会員登録は不要。選ぶだけで、日常の写真をエモいフィルム風・映画のようなシネマティック調・レトロなチェキ風フレームへ変換できます。</p>
+
+    <h2>3つの厳選プリセット</h2>
+    <div class="info-grid">
+      <div class="info-card">
+        <strong>フィルム風</strong>
+        <span>シャドウを少し持ち上げた「黒浮き」と、彩度を抑えた柔らかいトーンで、フィルムカメラで撮ったような抜け感を演出します。</span>
+      </div>
+      <div class="info-card">
+        <strong>シネマティック</strong>
+        <span>青みのある影とアンバーなハイライト、ほのかなハレーション（光のにじみ）と周辺減光で、映画のワンシーンのような空気感に仕上げます。</span>
+      </div>
+      <div class="info-card">
+        <strong>チェキ風</strong>
+        <span>フラッシュ撮影のような明るいハイライトと、下が広いインスタント写真風の余白フレームを自動で付けます。余白の広さは「調整」から変更可能です。</span>
+      </div>
+    </div>
+
+    <h2>よくある質問</h2>
+    <div class="faq-item">
+      <strong>アップロードした写真はどこかに保存されますか？</strong>
+      <p>いいえ。すべての画像処理はお使いのスマホやPCのブラウザ内（Canvas API）で行われるため、写真が外部サーバーへ送信・保存されることは一切ありません。</p>
+    </div>
+    <div class="faq-item">
+      <strong>iPhoneの写真アプリに保存するには？</strong>
+      <p>右上の「保存」ボタンを押すと共有シートが開くので、「画像を保存」を選ぶだけで写真フォルダへ追加できます。JPEG/PNGでの直接ダウンロードにも対応しています。</p>
+    </div>
+    <div class="faq-item">
+      <strong>料金はかかりますか？</strong>
+      <p>すべての機能を完全無料・透かしなしで利用できます。</p>
+    </div>
+  </article>
+
+  <footer>
+    &copy; 2027 MoodSnap
+  </footer>
 
   <div id="saveModal" class="modal" role="dialog" aria-modal="true">
     <div class="modal-card">
@@ -633,3 +756,4 @@
   </script>
 </body>
 </html>
+
