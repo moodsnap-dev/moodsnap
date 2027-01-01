@@ -5,61 +5,195 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>MoodSnap</title>
   <style>
-    :root { --bg:#0d1017; --panel:#161b26; --text:#e6edf3; --muted:#8b949e; --accent:#58a6ff; }
+    :root {
+      --bg: #0b0e14;
+      --panel: #131822;
+      --border: #232b3b;
+      --text: #e6edf3;
+      --muted: #8b949e;
+      --accent: #58a6ff;
+      --save: #2ea043;
+      --share: #1f6feb;
+    }
     * { box-sizing: border-box; }
-    body { margin:0; font-family: system-ui, -apple-system, sans-serif; background:var(--bg); color:var(--text); padding:16px; }
-    .wrap { max-width:960px; margin:0 auto; display:grid; gap:16px; }
-    .panel { background:var(--panel); border:1px solid #262f40; border-radius:14px; padding:16px; }
-    .row { display:flex; flex-wrap:wrap; gap:8px; align-items:center; }
-    button { background:#21293a; color:var(--text); border:1px solid #303c52; border-radius:10px; padding:9px 14px; cursor:pointer; font-size:14px; }
-    button.active { background:var(--accent); color:#081018; border-color:var(--accent); font-weight:700; }
-    button.primary { background:#2ea043; border-color:#2ea043; color:#fff; font-weight:700; }
-    button.share { background:#1f6feb; border-color:#388bfd; color:#fff; font-weight:700; }
-    .grid { display:grid; grid-template-columns: 320px 1fr; gap:16px; }
-    @media (max-width:780px) { .grid { grid-template-columns:1fr; } }
-    .controls label { display:flex; justify-content:space-between; font-size:13px; color:var(--muted); margin-top:12px; }
-    input[type="range"] { width:100%; }
-    .canvas-box { display:flex; justify-content:center; align-items:center; min-height:280px; background:#090c12; border-radius:12px; padding:12px; overflow:hidden; }
-    canvas { max-width:100%; height:auto; border-radius:8px; }
-    .note { color:var(--muted); font-size:13px; margin:6px 0 0; }
-    .modal { position:fixed; inset:0; background:rgba(0,0,0,0.82); display:none; align-items:center; justify-content:center; padding:16px; z-index:50; }
-    .modal.open { display:flex; }
-    .modal-card { background:var(--panel); border:1px solid #303c52; border-radius:14px; padding:16px; max-width:440px; width:100%; text-align:center; }
-    .modal-card img { max-width:100%; max-height:60vh; border-radius:10px; margin:10px 0; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding: 16px;
+    }
+    .wrap {
+      max-width: 960px;
+      margin: 0 auto;
+      display: grid;
+      gap: 16px;
+    }
+    .panel {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+    }
+    .row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+    button {
+      background: #1c2433;
+      color: var(--text);
+      border: 1px solid #2e384d;
+      border-radius: 10px;
+      padding: 9px 14px;
+      cursor: pointer;
+      font-size: 14px;
+      transition: transform 0.08s ease, background 0.15s ease;
+    }
+    button:active { transform: scale(0.97); }
+    button.active {
+      background: var(--accent);
+      color: #081018;
+      border-color: var(--accent);
+      font-weight: 700;
+    }
+    button.primary {
+      background: var(--save);
+      border-color: var(--save);
+      color: #fff;
+      font-weight: 700;
+    }
+    button.share {
+      background: var(--share);
+      border-color: #388bfd;
+      color: #fff;
+      font-weight: 700;
+    }
+    button.ghost {
+      background: transparent;
+      border-color: #2e384d;
+      color: var(--muted);
+      font-size: 12px;
+      padding: 6px 10px;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: 320px 1fr;
+      gap: 16px;
+    }
+    @media (max-width: 780px) {
+      .grid { grid-template-columns: 1fr; }
+    }
+    .controls label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 13px;
+      color: var(--muted);
+      margin-top: 14px;
+    }
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--accent);
+      margin-top: 4px;
+    }
+    input[type="file"] {
+      max-width: 100%;
+      font-size: 13px;
+      color: var(--muted);
+    }
+    .canvas-box {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 300px;
+      background: #070a0f;
+      border-radius: 12px;
+      padding: 12px;
+      overflow: hidden;
+    }
+    canvas {
+      max-width: 100%;
+      height: auto;
+      border-radius: 8px;
+    }
+    .note {
+      color: var(--muted);
+      font-size: 12.5px;
+      margin: 6px 0 0;
+      line-height: 1.5;
+    }
+    .section-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+    .modal {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.85);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 50;
+    }
+    .modal.open { display: flex; }
+    .modal-card {
+      background: var(--panel);
+      border: 1px solid #303c52;
+      border-radius: 14px;
+      padding: 16px;
+      max-width: 440px;
+      width: 100%;
+      text-align: center;
+    }
+    .modal-card img {
+      max-width: 100%;
+      max-height: 60vh;
+      border-radius: 10px;
+      margin: 10px 0;
+    }
   </style>
 </head>
 <body>
   <div class="wrap">
     <div class="panel">
-      <h1 style="margin:0 0 6px; font-size:20px;">MoodSnap</h1>
-      <p class="note">画像を選んで雰囲気ボタン・スライダーを動かすとリアルタイムに変化します。</p>
+      <h1 style="margin:0 0 4px; font-size:20px; letter-spacing:0.02em;">MoodSnap</h1>
+      <p class="note">写真を選んでプリセットを選ぶだけで、フィルム風・シネマティック・チェキ風にワンタップ加工。</p>
       <div class="row" style="margin-top:12px;">
         <input id="fileInput" type="file" accept="image/*" />
         <button id="shareSaveBtn" class="share">写真フォルダーへ保存</button>
         <button id="saveJpegBtn" class="primary">JPEG保存</button>
         <button id="savePngBtn">PNG保存</button>
       </div>
-      <p class="note">iPhone/Androidは「写真フォルダーへ保存」から共有メニューの「画像を保存」を選ぶと早いです。</p>
+      <p class="note">スマホは「写真フォルダーへ保存」→ 共有メニューの「画像を保存」が一番早いです。</p>
     </div>
 
     <div class="grid">
       <div class="panel controls">
-        <div style="font-weight:700; margin-bottom:8px;">雰囲気プリセット</div>
+        <div class="section-head">
+          <div style="font-weight:700;">雰囲気プリセット</div>
+          <button id="resetBtn" class="ghost">調整をリセット</button>
+        </div>
         <div class="row" id="presets">
           <button data-preset="film" class="active">フィルム風</button>
-          <button data-preset="retro">レトロエモ</button>
-          <button data-preset="neon">ネオン夜</button>
-          <button data-preset="frame">ミニマル枠</button>
+          <button data-preset="cinema">シネマティック</button>
+          <button data-preset="cheki">チェキ風</button>
         </div>
 
         <label>明るさ <span id="bVal">100%</span></label>
-        <input id="brightness" type="range" min="50" max="150" value="100" />
+        <input id="brightness" type="range" min="60" max="145" value="100" />
 
-        <label>コントラスト <span id="cVal">105%</span></label>
-        <input id="contrast" type="range" min="50" max="160" value="105" />
+        <label>コントラスト <span id="cVal">100%</span></label>
+        <input id="contrast" type="range" min="60" max="150" value="100" />
 
-        <label>フレーム余白 <span id="pVal">0px</span></label>
-        <input id="padding" type="range" min="0" max="80" value="0" />
+        <label>粒子（グレイン） <span id="gVal">100%</span></label>
+        <input id="grainScale" type="range" min="0" max="200" value="100" />
+
+        <label>フレーム余白 <span id="pVal">0%</span></label>
+        <input id="padding" type="range" min="0" max="150" value="0" />
       </div>
 
       <div class="panel">
@@ -83,10 +217,13 @@
     const fileInput = document.getElementById('fileInput');
     const canvas = document.getElementById('canvas');
     const ctx = canvas.getContext('2d', { willReadFrequently: true });
+
     const brightnessEl = document.getElementById('brightness');
     const contrastEl = document.getElementById('contrast');
+    const grainScaleEl = document.getElementById('grainScale');
     const paddingEl = document.getElementById('padding');
     const presetsEl = document.getElementById('presets');
+
     const saveModal = document.getElementById('saveModal');
     const modalImg = document.getElementById('modalImg');
 
@@ -97,16 +234,71 @@
     let currentPreset = 'film';
 
     const presetConfigs = {
-      film:  { bg: '#161b26', pad: 0,  sat: 1.18, sepia: 0.22, rMul: 1.06, gMul: 1.00, bMul: 0.92 },
-      retro: { bg: '#efe7d6', pad: 24, sat: 0.78, sepia: 0.65, rMul: 1.12, gMul: 1.00, bMul: 0.80 },
-      neon:  { bg: '#090c12', pad: 0,  sat: 1.75, sepia: 0.00, rMul: 0.92, gMul: 1.05, bMul: 1.25 },
-      frame: { bg: '#f4f6f8', pad: 48, sat: 1.00, sepia: 0.00, rMul: 1.00, gMul: 1.00, bMul: 1.00 }
+      film: {
+        bg: '#f4f6f8',
+        defaultPad: 0,
+        defaultBrightness: 106,
+        defaultContrast: 94,
+        asymmetricFrame: false,
+        sat: 0.85,
+        sepia: 0.12,
+        lift: 22,
+        grain: 5,
+        rMul: 1.03,
+        gMul: 1.02,
+        bMul: 1.05,
+        shadowTint: [0.97, 1.00, 1.03],
+        highlightTint: [1.03, 1.01, 0.96],
+        flashBoost: 0.0,
+        glow: 0.0,
+        vignette: 0.0
+      },
+      cinema: {
+        bg: '#0c0e12',
+        defaultPad: 0,
+        defaultBrightness: 98,
+        defaultContrast: 114,
+        asymmetricFrame: false,
+        sat: 0.84,
+        sepia: 0.14,
+        lift: 8,
+        grain: 4,
+        rMul: 1.08,
+        gMul: 1.01,
+        bMul: 0.90,
+        shadowTint: [0.92, 0.98, 1.08],
+        highlightTint: [1.12, 1.03, 0.86],
+        flashBoost: 0.0,
+        glow: 0.16,
+        vignette: 0.28
+      },
+      cheki: {
+        bg: '#f6f5f1',
+        defaultPad: 100,
+        defaultBrightness: 108,
+        defaultContrast: 102,
+        asymmetricFrame: true,
+        sat: 0.92,
+        sepia: 0.04,
+        lift: 14,
+        grain: 5,
+        rMul: 1.04,
+        gMul: 1.02,
+        bMul: 1.08,
+        shadowTint: [0.98, 0.99, 1.04],
+        highlightTint: [1.03, 1.03, 1.06],
+        flashBoost: 0.14,
+        glow: 0.05,
+        vignette: 0.08
+      }
     };
 
-    function clamp(v) { return v < 0 ? 0 : v > 255 ? 255 : v; }
+    function clamp(v) {
+      return v < 0 ? 0 : v > 255 ? 255 : v;
+    }
 
     function drawPlaceholder() {
-      ctx.fillStyle = '#111622';
+      ctx.fillStyle = '#0e131d';
       ctx.fillRect(0, 0, canvas.width, canvas.height);
       ctx.fillStyle = '#8b949e';
       ctx.font = '16px system-ui, sans-serif';
@@ -114,27 +306,40 @@
       ctx.fillText('まず上のボタンから画像を選択してね', canvas.width / 2, canvas.height / 2);
     }
 
-    function applyPixelEffects(imageData, cfg, brightness, contrast) {
+    function applyPixelEffects(imageData, cfg, brightness, contrast, grainFactor) {
       const d = imageData.data;
       const b = brightness / 100;
       const c = contrast / 100;
       const s = cfg.sat;
       const sepia = cfg.sepia;
+      const lift = cfg.lift;
+      const liftScale = 1 - lift / 255;
+      const grainAmp = cfg.grain * grainFactor;
 
       for (let i = 0; i < d.length; i += 4) {
         let r = d[i] * b;
         let g = d[i + 1] * b;
         let bl = d[i + 2] * b;
 
+        // フラッシュ風のハイライト持ち上げ
+        if (cfg.flashBoost > 0) {
+          const lumNorm = (0.299 * r + 0.587 * g + 0.114 * bl) / 255;
+          const boost = 1 + cfg.flashBoost * Math.pow(clamp(lumNorm * 255) / 255, 1.3);
+          r *= boost; g *= boost; bl *= boost;
+        }
+
+        // コントラスト（128基準）
         r = (r - 128) * c + 128;
         g = (g - 128) * c + 128;
         bl = (bl - 128) * c + 128;
 
+        // 彩度
         const gray = 0.299 * r + 0.587 * g + 0.114 * bl;
         r = gray + (r - gray) * s;
         g = gray + (g - gray) * s;
         bl = gray + (bl - gray) * s;
 
+        // セピアブレンド
         if (sepia > 0) {
           const sr = r * 0.393 + g * 0.769 + bl * 0.189;
           const sg = r * 0.349 + g * 0.686 + bl * 0.168;
@@ -144,21 +349,78 @@
           bl = bl * (1 - sepia) + sb * sepia;
         }
 
-        d[i]     = clamp(r * cfg.rMul);
-        d[i + 1] = clamp(g * cfg.gMul);
-        d[i + 2] = clamp(bl * cfg.bMul);
+        // シャドウ / ハイライト分離（スプリットトーン）
+        const t = clamp(gray) / 255;
+        r *= cfg.shadowTint[0] * (1 - t) + cfg.highlightTint[0] * t;
+        g *= cfg.shadowTint[1] * (1 - t) + cfg.highlightTint[1] * t;
+        bl *= cfg.shadowTint[2] * (1 - t) + cfg.highlightTint[2] * t;
+
+        // プリセット全体のRGBバランス
+        r *= cfg.rMul;
+        g *= cfg.gMul;
+        bl *= cfg.bMul;
+
+        // シャドウリフト（黒の底上げ）
+        if (lift > 0) {
+          r = lift + r * liftScale;
+          g = lift + g * liftScale;
+          bl = lift + bl * liftScale;
+        }
+
+        // フィルムグレイン（粒子ノイズ）
+        if (grainAmp > 0) {
+          const noise = (Math.random() - 0.5) * 2 * grainAmp;
+          r += noise;
+          g += noise;
+          bl += noise;
+        }
+
+        d[i] = clamp(r);
+        d[i + 1] = clamp(g);
+        d[i + 2] = clamp(bl);
       }
       return imageData;
+    }
+
+    function drawGlowAndVignette(targetCtx, w, h, cfg) {
+      // ハレーション / 光のにじみ
+      if (cfg.glow > 0) {
+        const glowCanvas = document.createElement('canvas');
+        glowCanvas.width = Math.max(1, Math.round(w / 4));
+        glowCanvas.height = Math.max(1, Math.round(h / 4));
+        const gCtx = glowCanvas.getContext('2d');
+        gCtx.drawImage(targetCtx.canvas, 0, 0, glowCanvas.width, glowCanvas.height);
+
+        targetCtx.save();
+        targetCtx.globalCompositeOperation = 'screen';
+        targetCtx.globalAlpha = cfg.glow;
+        targetCtx.drawImage(glowCanvas, 0, 0, w, h);
+        targetCtx.restore();
+      }
+
+      // ビネット（四隅の引き締め）
+      if (cfg.vignette > 0) {
+        const grad = targetCtx.createRadialGradient(
+          w / 2, h / 2, Math.min(w, h) * 0.25,
+          w / 2, h / 2, Math.max(w, h) * 0.72
+        );
+        grad.addColorStop(0, 'rgba(0,0,0,0)');
+        grad.addColorStop(1, `rgba(0,0,0,${cfg.vignette})`);
+        targetCtx.fillStyle = grad;
+        targetCtx.fillRect(0, 0, w, h);
+      }
     }
 
     function render() {
       const brightness = Number(brightnessEl.value);
       const contrast = Number(contrastEl.value);
-      const pad = Number(paddingEl.value);
+      const grainFactor = Number(grainScaleEl.value) / 100;
+      const padScale = Number(paddingEl.value) / 100;
 
       document.getElementById('bVal').textContent = brightness + '%';
       document.getElementById('cVal').textContent = contrast + '%';
-      document.getElementById('pVal').textContent = pad + 'px';
+      document.getElementById('gVal').textContent = Math.round(grainFactor * 100) + '%';
+      document.getElementById('pVal').textContent = Math.round(padScale * 100) + '%';
 
       if (!hasImage) {
         drawPlaceholder();
@@ -170,19 +432,77 @@
       const h = offCanvas.height;
 
       const srcData = offCtx.getImageData(0, 0, w, h);
-      const processed = applyPixelEffects(srcData, cfg, brightness, contrast);
+      const processed = applyPixelEffects(srcData, cfg, brightness, contrast, grainFactor);
 
       const workCanvas = document.createElement('canvas');
       workCanvas.width = w;
       workCanvas.height = h;
-      workCanvas.getContext('2d').putImageData(processed, 0, 0);
+      const workCtx = workCanvas.getContext('2d');
+      workCtx.putImageData(processed, 0, 0);
+      drawGlowAndVignette(workCtx, w, h, cfg);
 
-      canvas.width = w + pad * 2;
-      canvas.height = h + pad * 2;
+      let padTop = 0, padSide = 0, padBottom = 0;
+      if (cfg.asymmetricFrame) {
+        padTop = Math.round(h * 0.05 * padScale);
+        padSide = Math.round(w * 0.05 * padScale);
+        padBottom = Math.round(h * 0.18 * padScale);
+      } else {
+        const base = Math.round(Math.min(w, h) * 0.06 * padScale);
+        padTop = padSide = padBottom = base;
+      }
+
+      canvas.width = w + padSide * 2;
+      canvas.height = h + padTop + padBottom;
       ctx.fillStyle = cfg.bg;
       ctx.fillRect(0, 0, canvas.width, canvas.height);
-      ctx.drawImage(workCanvas, pad, pad, w, h);
+      ctx.drawImage(workCanvas, padSide, padTop, w, h);
     }
+
+    function applyPresetDefaults(presetKey) {
+      const cfg = presetConfigs[presetKey];
+      brightnessEl.value = cfg.defaultBrightness;
+      contrastEl.value = cfg.defaultContrast;
+      grainScaleEl.value = 100;
+      paddingEl.value = cfg.defaultPad;
+    }
+
+    presetsEl.addEventListener('click', (e) => {
+      const btn = e.target.closest('button[data-preset]');
+      if (!btn) return;
+      currentPreset = btn.dataset.preset;
+      presetsEl.querySelectorAll('button').forEach(b => b.classList.toggle('active', b === btn));
+      applyPresetDefaults(currentPreset);
+      render();
+    });
+
+    document.getElementById('resetBtn').addEventListener('click', () => {
+      applyPresetDefaults(currentPreset);
+      render();
+    });
+
+    [brightnessEl, contrastEl, grainScaleEl, paddingEl].forEach(el => {
+      el.addEventListener('input', render);
+      el.addEventListener('change', render);
+    });
+
+    fileInput.addEventListener('change', (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const url = URL.createObjectURL(file);
+      const img = new Image();
+      img.onload = () => {
+        const maxW = 900;
+        const scale = Math.min(1, maxW / img.naturalWidth);
+        offCanvas.width = Math.max(1, Math.round(img.naturalWidth * scale));
+        offCanvas.height = Math.max(1, Math.round(img.naturalHeight * scale));
+        offCtx.clearRect(0, 0, offCanvas.width, offCanvas.height);
+        offCtx.drawImage(img, 0, 0, offCanvas.width, offCanvas.height);
+        URL.revokeObjectURL(url);
+        hasImage = true;
+        render();
+      };
+      img.src = url;
+    });
 
     function toBlobAsync(mime, quality) {
       return new Promise((resolve) => canvas.toBlob(resolve, mime, quality));
@@ -209,10 +529,13 @@
     document.getElementById('shareSaveBtn').addEventListener('click', async () => {
       if (!hasImage) return;
       const blob = await toBlobAsync('image/jpeg', 0.92);
-      if (!blob) return;
+      if (!blob) {
+        modalImg.src = canvas.toDataURL('image/jpeg', 0.92);
+        saveModal.classList.add('open');
+        return;
+      }
       const file = new File([blob], `moodsnap_${currentPreset}.jpg`, { type: 'image/jpeg' });
-
-      if (navigator.canShare && navigator.canShare({ files: [file] })) {
+      if (navigator.share && (!navigator.canShare || navigator.canShare({ files: [file] }))) {
         try {
           await navigator.share({ files: [file], title: 'MoodSnap' });
           return;
@@ -228,39 +551,7 @@
     document.getElementById('closeModalBtn').addEventListener('click', () => saveModal.classList.remove('open'));
     saveModal.addEventListener('click', (e) => { if (e.target === saveModal) saveModal.classList.remove('open'); });
 
-    presetsEl.addEventListener('click', (e) => {
-      const btn = e.target.closest('button[data-preset]');
-      if (!btn) return;
-      currentPreset = btn.dataset.preset;
-      presetsEl.querySelectorAll('button').forEach(b => b.classList.toggle('active', b === btn));
-      paddingEl.value = presetConfigs[currentPreset].pad;
-      render();
-    });
-
-    [brightnessEl, contrastEl, paddingEl].forEach(el => {
-      el.addEventListener('input', render);
-      el.addEventListener('change', render);
-    });
-
-    fileInput.addEventListener('change', (e) => {
-      const file = e.target.files?.[0];
-      if (!file) return;
-      const url = URL.createObjectURL(file);
-      const img = new Image();
-      img.onload = () => {
-        const maxW = 900;
-        const scale = Math.min(1, maxW / img.naturalWidth);
-        offCanvas.width = Math.max(1, Math.round(img.naturalWidth * scale));
-        offCanvas.height = Math.max(1, Math.round(img.naturalHeight * scale));
-        offCtx.clearRect(0, 0, offCanvas.width, offCanvas.height);
-        offCtx.drawImage(img, 0, 0, offCanvas.width, offCanvas.height);
-        URL.revokeObjectURL(url);
-        hasImage = true;
-        render();
-      };
-      img.src = url;
-    });
-
+    applyPresetDefaults(currentPreset);
     drawPlaceholder();
   </script>
 </body>
