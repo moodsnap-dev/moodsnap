@@ -15,7 +15,13 @@
       --white: #ffffff;
     }
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-    html, body { margin: 0; height: 100%; background: var(--bg); color: var(--text); font-family: -apple-system, BlinkMacSystemFont, "Inter", "Hiragino Sans", sans-serif; }
+    html, body {
+      margin: 0;
+      height: 100%;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Inter", "Hiragino Sans", sans-serif;
+    }
 
     .app {
       min-height: 100dvh;
@@ -25,7 +31,6 @@
       grid-template-rows: auto 1fr auto;
     }
 
-    /* Header */
     header {
       display: flex;
       align-items: center;
@@ -66,7 +71,6 @@
     }
     button.ghost { background: transparent; }
 
-    /* Stage */
     .stage {
       display: flex;
       flex-direction: column;
@@ -124,10 +128,9 @@
     .compare-pill.active {
       background: var(--surface-2);
       color: var(--text);
-      border-color: rgba(255,255,255,0.22);
+      border-color: rgba(255, 255, 255, 0.22);
     }
 
-    /* Dock */
     .dock {
       border-top: 1px solid var(--line);
       background: var(--surface);
@@ -163,7 +166,7 @@
       height: 22px;
       border-radius: 7px;
       flex: 0 0 auto;
-      border: 1px solid rgba(255,255,255,0.18);
+      border: 1px solid rgba(255, 255, 255, 0.18);
     }
     .preset-title { font-size: 13px; font-weight: 600; line-height: 1.2; }
     .preset-hint { font-size: 11px; color: var(--muted); line-height: 1.2; margin-top: 2px; }
@@ -173,8 +176,8 @@
       width: 100%;
       margin: 0 auto;
       display: none;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 12px 18px;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px 16px;
       padding-top: 4px;
     }
     .drawer.open { display: grid; }
@@ -203,7 +206,6 @@
     .sub-formats { display: flex; gap: 6px; }
     .sub-formats button { padding: 5px 10px; font-size: 11px; }
 
-    /* Modal */
     .modal {
       position: fixed;
       inset: 0;
@@ -293,10 +295,6 @@
           <input id="contrast" type="range" min="60" max="150" value="100" />
         </div>
         <div class="slider-item">
-          <div class="slider-meta"><span>粒子</span><span id="gVal">100%</span></div>
-          <input id="grainScale" type="range" min="0" max="200" value="100" />
-        </div>
-        <div class="slider-item">
           <div class="slider-meta"><span>余白</span><span id="pVal">0%</span></div>
           <input id="padding" type="range" min="0" max="150" value="0" />
         </div>
@@ -337,7 +335,6 @@
 
     const brightnessEl = document.getElementById('brightness');
     const contrastEl = document.getElementById('contrast');
-    const grainScaleEl = document.getElementById('grainScale');
     const paddingEl = document.getElementById('padding');
     const presetsEl = document.getElementById('presets');
 
@@ -354,21 +351,21 @@
     const presetConfigs = {
       film: {
         bg: '#f4f6f8', defaultPad: 0, defaultBrightness: 106, defaultContrast: 94,
-        asymmetricFrame: false, sat: 0.85, sepia: 0.12, lift: 22, grain: 5,
+        asymmetricFrame: false, sat: 0.85, sepia: 0.12, lift: 22, grain: 0,
         rMul: 1.03, gMul: 1.02, bMul: 1.05,
         shadowTint: [0.97, 1.00, 1.03], highlightTint: [1.03, 1.01, 0.96],
         flashBoost: 0.0, glow: 0.0, vignette: 0.0
       },
       cinema: {
         bg: '#0c0e12', defaultPad: 0, defaultBrightness: 98, defaultContrast: 114,
-        asymmetricFrame: false, sat: 0.84, sepia: 0.14, lift: 8, grain: 4,
+        asymmetricFrame: false, sat: 0.84, sepia: 0.14, lift: 8, grain: 0,
         rMul: 1.08, gMul: 1.01, bMul: 0.90,
         shadowTint: [0.92, 0.98, 1.08], highlightTint: [1.12, 1.03, 0.86],
         flashBoost: 0.0, glow: 0.16, vignette: 0.28
       },
       cheki: {
         bg: '#f6f5f1', defaultPad: 100, defaultBrightness: 108, defaultContrast: 102,
-        asymmetricFrame: true, sat: 0.92, sepia: 0.04, lift: 14, grain: 5,
+        asymmetricFrame: true, sat: 0.92, sepia: 0.04, lift: 14, grain: 0,
         rMul: 1.04, gMul: 1.02, bMul: 1.08,
         shadowTint: [0.98, 0.99, 1.04], highlightTint: [1.03, 1.03, 1.06],
         flashBoost: 0.14, glow: 0.05, vignette: 0.08
@@ -467,12 +464,10 @@
     function render() {
       const brightness = Number(brightnessEl.value);
       const contrast = Number(contrastEl.value);
-      const grainFactor = Number(grainScaleEl.value) / 100;
       const padScale = Number(paddingEl.value) / 100;
 
       document.getElementById('bVal').textContent = brightness + '%';
       document.getElementById('cVal').textContent = contrast + '%';
-      document.getElementById('gVal').textContent = Math.round(grainFactor * 100) + '%';
       document.getElementById('pVal').textContent = Math.round(padScale * 100) + '%';
 
       if (!hasImage) return;
@@ -489,7 +484,7 @@
 
       const cfg = presetConfigs[currentPreset];
       const srcData = offCtx.getImageData(0, 0, w, h);
-      const processed = applyPixelEffects(srcData, cfg, brightness, contrast, grainFactor);
+      const processed = applyPixelEffects(srcData, cfg, brightness, contrast, 0);
 
       const workCanvas = document.createElement('canvas');
       workCanvas.width = w;
@@ -519,7 +514,6 @@
       const cfg = presetConfigs[presetKey];
       brightnessEl.value = cfg.defaultBrightness;
       contrastEl.value = cfg.defaultContrast;
-      grainScaleEl.value = 100;
       paddingEl.value = cfg.defaultPad;
     }
 
@@ -557,7 +551,7 @@
       render();
     });
 
-    [brightnessEl, contrastEl, grainScaleEl, paddingEl].forEach(el => {
+    [brightnessEl, contrastEl, paddingEl].forEach(el => {
       el.addEventListener('input', render);
       el.addEventListener('change', render);
     });
