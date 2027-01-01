@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>MoodSnap - 雰囲気変換ミニツール</title>
+  <style>
+    :root { --bg:#0d1017; --panel:#161b26; --text:#e6edf3; --muted:#8b949e; --accent:#58a6ff; }
+    * { box-sizing: border-box; }
+    body { margin:0; font-family: system-ui, -apple-system, sans-serif; background:var(--bg); color:var(--text); padding:24px; }
+    .wrap { max-width:960px; margin:0 auto; display:grid; gap:20px; }
+    .panel { background:var(--panel); border:1px solid #262f40; border-radius:14px; padding:18px; }
+    .row { display:flex; flex-wrap:wrap; gap:10px; align-items:center; }
+    button { background:#21293a; color:var(--text); border:1px solid #303c52; border-radius:10px; padding:9px 14px; cursor:pointer; font-size:14px; }
+    button.active { background:var(--accent); color:#081018; border-color:var(--accent); font-weight:700; }
+    button.primary { background:#2ea043; border-color:#2ea043; color:#fff; font-weight:700; }
+    .grid { display:grid; grid-template-columns: 320px 1fr; gap:20px; }
+    @media (max-width:780px) { .grid { grid-template-columns:1fr; } }
+    .controls label { display:flex; justify-content:space-between; font-size:13px; color:var(--muted); margin-top:12px; }
+    input[type="range"] { width:100%; }
+    .canvas-box { display:flex; justify-content:center; align-items:center; min-height:360px; background:#090c12; border-radius:12px; padding:16px; overflow:auto; }
+    canvas { max-width:100%; height:auto; border-radius:8px; }
+    .note { color:var(--muted); font-size:13px; margin:6px 0 0; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="panel">
+      <h1 style="margin:0 0 6px; font-size:20px;">MoodSnap（プロトタイプ）</h1>
+      <p class="note">画像をアップロードして雰囲気を選ぶだけ。処理はブラウザ内で完結します。</p>
+      <div class="row" style="margin-top:14px;">
+        <input id="fileInput" type="file" accept="image/*" />
+        <button id="downloadBtn" class="primary">PNGで保存</button>
+      </div>
+    </div>
+
+    <div class="grid">
+      <div class="panel controls">
+        <div style="font-weight:700; margin-bottom:8px;">雰囲気プリセット</div>
+        <div class="row" id="presets">
+          <button data-preset="film" class="active">フィルム風</button>
+          <button data-preset="retro">レトロエモ</button>
+          <button data-preset="neon">ネオン夜</button>
+          <button data-preset="frame">ミニマル枠</button>
+        </div>
+
+        <label>明るさ <span id="bVal">100%</span></label>
+        <input id="brightness" type="range" min="60" max="140" value="100" />
+
+        <label>コントラスト <span id="cVal">105%</span></label>
+        <input id="contrast" type="range" min="60" max="160" value="105" />
+
+        <label>フレーム余白 <span id="pVal">0px</span></label>
+        <input id="padding" type="range" min="0" max="80" value="0" />
+      </div>
+
+      <div class="panel">
+        <div class="canvas-box">
+          <canvas id="canvas" width="640" height="420"></canvas>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const fileInput = document.getElementById('fileInput');
+    const canvas = document.getElementById('canvas');
+    const ctx = canvas.getContext('2d');
+    const brightnessEl = document.getElementById('brightness');
+    const contrastEl = document.getElementById('contrast');
+    const paddingEl = document.getElementById('padding');
+    const presetsEl = document.getElementById('presets');
+
+    let img = new Image();
+    let currentPreset = 'film';
+
+    const presetConfigs = {
+      film:  { filter: 'sepia(0.18) saturate(1.15)', pad: 0,  bg: '#161b26' },
+      retro: { filter: 'sepia(0.55) contrast(0.92)', pad: 24, bg: '#efe7d6' },
+      neon:  { filter: 'hue-rotate(25deg) saturate(1.6) contrast(1.2)', pad: 0, bg: '#090c12' },
+      frame: { filter: 'contrast(1.05)', pad: 48, bg: '#f4f6f8' }
+    };
+
+    function drawPlaceholder() {
+      ctx.fillStyle = '#111622';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.fillStyle = '#8b949e';
+      ctx.font = '16px system-ui, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('画像を選択するとプレビューが表示されます', canvas.width / 2, canvas.height / 2);
+    }
+
+    function render() {
+      document.getElementById('bVal').textContent = brightnessEl.value + '%';
+      document.getElementById('cVal').textContent = contrastEl.value + '%';
+      document.getElementById('pVal').textContent = paddingEl.value + 'px';
+
+      if (!img.complete || !img.naturalWidth) {
+        drawPlaceholder();
+        return;
+      }
+
+      const cfg = presetConfigs[currentPreset];
+      const pad = Number(paddingEl.value) || cfg.pad;
+      const maxW = 900;
+      const scale = Math.min(1, maxW / img.naturalWidth);
+      const w = Math.round(img.naturalWidth * scale);
+      const h = Math.round(img.naturalHeight * scale);
+
+      canvas.width = w + pad * 2;
+      canvas.height = h + pad * 2;
+
+      ctx.fillStyle = cfg.bg;
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      ctx.save();
+      ctx.filter = `brightness(${brightnessEl.value}%) contrast(${contrastEl.value}%) ${cfg.filter}`;
+      ctx.drawImage(img, pad, pad, w, h);
+      ctx.restore();
+    }
+
+    presetsEl.addEventListener('click', (e) => {
+      const btn = e.target.closest('button[data-preset]');
+      if (!btn) return;
+      currentPreset = btn.dataset.preset;
+      presetsEl.querySelectorAll('button').forEach(b => b.classList.toggle('active', b === btn));
+      const cfg = presetConfigs[currentPreset];
+      paddingEl.value = cfg.pad;
+      render();
+    });
+
+    [brightnessEl, contrastEl, paddingEl].forEach(el => el.addEventListener('input', render));
+
+    fileInput.addEventListener('change', (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        img = new Image();
+        img.onload = render;
+        img.src = reader.result;
+      };
+      reader.readAsDataURL(file);
+    });
+
+    document.getElementById('downloadBtn').addEventListener('click', () => {
+      if (!img.naturalWidth) return;
+      const a = document.createElement('a');
+      a.download = `moodsnap_${currentPreset}.png`;
+      a.href = canvas.toDataURL('image/png');
+      a.click();
+    });
+
+    drawPlaceholder();
+  </script>
+</body>
+</html>
