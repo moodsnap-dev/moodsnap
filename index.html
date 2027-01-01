@@ -2,133 +2,208 @@
 <html lang="ja">
 <head>
   <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <title>MoodSnap</title>
   <style>
     :root {
-      --bg: #0b0e14;
-      --panel: #131822;
-      --border: #232b3b;
-      --text: #e6edf3;
-      --muted: #8b949e;
-      --accent: #58a6ff;
-      --save: #2ea043;
-      --share: #1f6feb;
+      --bg: #09090b;
+      --surface: #111114;
+      --surface-2: #18181d;
+      --line: rgba(255, 255, 255, 0.09);
+      --text: #f4f4f5;
+      --muted: #a1a1aa;
+      --white: #ffffff;
     }
-    * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      font-family: system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      padding: 16px;
-    }
-    .wrap {
-      max-width: 960px;
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body { margin: 0; height: 100%; background: var(--bg); color: var(--text); font-family: -apple-system, BlinkMacSystemFont, "Inter", "Hiragino Sans", sans-serif; }
+
+    .app {
+      min-height: 100dvh;
+      max-width: 1120px;
       margin: 0 auto;
       display: grid;
-      gap: 16px;
+      grid-template-rows: auto 1fr auto;
     }
-    .panel {
-      background: var(--panel);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 16px;
-    }
-    .row {
+
+    /* Header */
+    header {
       display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
       align-items: center;
-    }
-    button {
-      background: #1c2433;
-      color: var(--text);
-      border: 1px solid #2e384d;
-      border-radius: 10px;
-      padding: 9px 14px;
-      cursor: pointer;
-      font-size: 14px;
-      transition: transform 0.08s ease, background 0.15s ease;
-    }
-    button:active { transform: scale(0.97); }
-    button.active {
-      background: var(--accent);
-      color: #081018;
-      border-color: var(--accent);
-      font-weight: 700;
-    }
-    button.primary {
-      background: var(--save);
-      border-color: var(--save);
-      color: #fff;
-      font-weight: 700;
-    }
-    button.share {
-      background: var(--share);
-      border-color: #388bfd;
-      color: #fff;
-      font-weight: 700;
-    }
-    button.ghost {
-      background: transparent;
-      border-color: #2e384d;
-      color: var(--muted);
-      font-size: 12px;
-      padding: 6px 10px;
-    }
-    .grid {
-      display: grid;
-      grid-template-columns: 320px 1fr;
-      gap: 16px;
-    }
-    @media (max-width: 780px) {
-      .grid { grid-template-columns: 1fr; }
-    }
-    .controls label {
-      display: flex;
       justify-content: space-between;
+      gap: 12px;
+      padding: 14px 18px;
+      border-bottom: 1px solid var(--line);
+      position: sticky;
+      top: 0;
+      background: rgba(9, 9, 11, 0.82);
+      backdrop-filter: blur(14px);
+      z-index: 20;
+    }
+    .brand { display: flex; align-items: baseline; gap: 10px; }
+    .brand-name { font-size: 15px; font-weight: 600; letter-spacing: 0.04em; }
+    .brand-sub { font-size: 11px; color: var(--muted); }
+    .header-actions { display: flex; align-items: center; gap: 8px; }
+
+    button {
+      appearance: none;
+      border: 1px solid var(--line);
+      background: var(--surface-2);
+      color: var(--text);
+      border-radius: 999px;
+      padding: 8px 14px;
       font-size: 13px;
-      color: var(--muted);
-      margin-top: 14px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease, opacity 0.15s ease;
     }
-    input[type="range"] {
-      width: 100%;
-      accent-color: var(--accent);
-      margin-top: 4px;
+    button:hover { border-color: rgba(255, 255, 255, 0.22); }
+    button:disabled { opacity: 0.35; cursor: not-allowed; }
+    button.primary {
+      background: var(--white);
+      color: #09090b;
+      border-color: var(--white);
+      font-weight: 600;
     }
-    input[type="file"] {
-      max-width: 100%;
-      font-size: 13px;
-      color: var(--muted);
-    }
-    .canvas-box {
+    button.ghost { background: transparent; }
+
+    /* Stage */
+    .stage {
       display: flex;
-      justify-content: center;
+      flex-direction: column;
       align-items: center;
-      min-height: 300px;
-      background: #070a0f;
-      border-radius: 12px;
-      padding: 12px;
+      justify-content: center;
+      padding: 20px 16px;
+      gap: 12px;
+      min-height: 320px;
+    }
+    .canvas-shell {
+      position: relative;
+      width: 100%;
+      max-width: 680px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 16px;
       overflow: hidden;
+      background: #050507;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+      min-height: 280px;
     }
     canvas {
+      display: block;
       max-width: 100%;
+      max-height: 62dvh;
+      width: auto;
       height: auto;
-      border-radius: 8px;
     }
-    .note {
+    .empty-state {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      padding: 24px;
+      text-align: center;
+    }
+    .empty-state p { margin: 0; font-size: 13px; color: var(--muted); }
+    .compare-bar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
       color: var(--muted);
-      font-size: 12.5px;
-      margin: 6px 0 0;
-      line-height: 1.5;
     }
-    .section-head {
+    .compare-pill {
+      padding: 5px 12px;
+      font-size: 12px;
+      border-radius: 999px;
+      background: transparent;
+    }
+    .compare-pill.active {
+      background: var(--surface-2);
+      color: var(--text);
+      border-color: rgba(255,255,255,0.22);
+    }
+
+    /* Dock */
+    .dock {
+      border-top: 1px solid var(--line);
+      background: var(--surface);
+      padding: 12px 16px calc(14px + env(safe-area-inset-bottom));
+      display: grid;
+      gap: 12px;
+    }
+    .presets {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      max-width: 680px;
+      width: 100%;
+      margin: 0 auto;
+    }
+    .preset-card {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      width: 100%;
+      border-radius: 12px;
+      padding: 10px 12px;
+      text-align: left;
+      background: var(--surface-2);
+      border: 1px solid var(--line);
+    }
+    .preset-card.active {
+      background: #23232a;
+      border-color: rgba(255, 255, 255, 0.55);
+    }
+    .swatch {
+      width: 22px;
+      height: 22px;
+      border-radius: 7px;
+      flex: 0 0 auto;
+      border: 1px solid rgba(255,255,255,0.18);
+    }
+    .preset-title { font-size: 13px; font-weight: 600; line-height: 1.2; }
+    .preset-hint { font-size: 11px; color: var(--muted); line-height: 1.2; margin-top: 2px; }
+
+    .drawer {
+      max-width: 680px;
+      width: 100%;
+      margin: 0 auto;
+      display: none;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px 18px;
+      padding-top: 4px;
+    }
+    .drawer.open { display: grid; }
+    @media (max-width: 600px) {
+      .drawer { grid-template-columns: 1fr; }
+      .brand-sub { display: none; }
+    }
+    .slider-item { display: grid; gap: 6px; }
+    .slider-meta { display: flex; justify-content: space-between; font-size: 12px; color: var(--muted); }
+    input[type="range"] {
+      width: 100%;
+      margin: 0;
+      accent-color: var(--white);
+      cursor: pointer;
+    }
+    .drawer-foot {
+      grid-column: 1 / -1;
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-bottom: 10px;
+      gap: 8px;
+      flex-wrap: wrap;
+      font-size: 12px;
+      color: var(--muted);
     }
+    .sub-formats { display: flex; gap: 6px; }
+    .sub-formats button { padding: 5px 10px; font-size: 11px; }
+
+    /* Modal */
     .modal {
       position: fixed;
       inset: 0;
@@ -137,77 +212,109 @@
       align-items: center;
       justify-content: center;
       padding: 16px;
-      z-index: 50;
+      z-index: 60;
     }
     .modal.open { display: flex; }
     .modal-card {
-      background: var(--panel);
-      border: 1px solid #303c52;
-      border-radius: 14px;
-      padding: 16px;
-      max-width: 440px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 18px;
+      max-width: 420px;
       width: 100%;
       text-align: center;
     }
-    .modal-card img {
-      max-width: 100%;
-      max-height: 60vh;
-      border-radius: 10px;
-      margin: 10px 0;
-    }
+    .modal-card img { max-width: 100%; max-height: 60vh; border-radius: 10px; margin: 12px 0; }
+    .modal-card p { margin: 4px 0 0; font-size: 12px; color: var(--muted); }
   </style>
 </head>
 <body>
-  <div class="wrap">
-    <div class="panel">
-      <h1 style="margin:0 0 4px; font-size:20px; letter-spacing:0.02em;">MoodSnap</h1>
-      <p class="note">写真を選んでプリセットを選ぶだけで、フィルム風・シネマティック・チェキ風にワンタップ加工。</p>
-      <div class="row" style="margin-top:12px;">
-        <input id="fileInput" type="file" accept="image/*" />
-        <button id="shareSaveBtn" class="share">写真フォルダーへ保存</button>
-        <button id="saveJpegBtn" class="primary">JPEG保存</button>
-        <button id="savePngBtn">PNG保存</button>
+  <div class="app">
+    <header>
+      <div class="brand">
+        <span class="brand-name">MoodSnap</span>
+        <span class="brand-sub">端末内処理・送信なし</span>
       </div>
-      <p class="note">スマホは「写真フォルダーへ保存」→ 共有メニューの「画像を保存」が一番早いです。</p>
-    </div>
-
-    <div class="grid">
-      <div class="panel controls">
-        <div class="section-head">
-          <div style="font-weight:700;">雰囲気プリセット</div>
-          <button id="resetBtn" class="ghost">調整をリセット</button>
-        </div>
-        <div class="row" id="presets">
-          <button data-preset="film" class="active">フィルム風</button>
-          <button data-preset="cinema">シネマティック</button>
-          <button data-preset="cheki">チェキ風</button>
-        </div>
-
-        <label>明るさ <span id="bVal">100%</span></label>
-        <input id="brightness" type="range" min="60" max="145" value="100" />
-
-        <label>コントラスト <span id="cVal">100%</span></label>
-        <input id="contrast" type="range" min="60" max="150" value="100" />
-
-        <label>粒子（グレイン） <span id="gVal">100%</span></label>
-        <input id="grainScale" type="range" min="0" max="200" value="100" />
-
-        <label>フレーム余白 <span id="pVal">0%</span></label>
-        <input id="padding" type="range" min="0" max="150" value="0" />
+      <div class="header-actions">
+        <input id="fileInput" type="file" accept="image/*" hidden />
+        <button id="pickBtn" class="ghost">写真を選ぶ</button>
+        <button id="toggleAdjustBtn" class="ghost" disabled>調整</button>
+        <button id="shareSaveBtn" class="primary" disabled>保存</button>
       </div>
+    </header>
 
-      <div class="panel">
-        <div class="canvas-box">
-          <canvas id="canvas" width="640" height="420"></canvas>
+    <main class="stage">
+      <div class="canvas-shell">
+        <canvas id="canvas" width="640" height="420"></canvas>
+        <div id="emptyState" class="empty-state">
+          <button id="emptyPickBtn" class="primary">写真を選択してはじめる</button>
+          <p>フィルム風・シネマティック・チェキ風にワンタップ変換</p>
         </div>
       </div>
-    </div>
+
+      <div id="compareBar" class="compare-bar" style="visibility:hidden;">
+        <button id="afterBtn" class="compare-pill active">変換後</button>
+        <button id="beforeBtn" class="compare-pill">元画像</button>
+      </div>
+    </main>
+
+    <section class="dock">
+      <div class="presets" id="presets">
+        <button class="preset-card active" data-preset="film">
+          <span class="swatch" style="background:linear-gradient(135deg,#e5e7eb,#9ca3af);"></span>
+          <span>
+            <div class="preset-title">フィルム風</div>
+            <div class="preset-hint">黒浮き・抜け感</div>
+          </span>
+        </button>
+        <button class="preset-card" data-preset="cinema">
+          <span class="swatch" style="background:linear-gradient(135deg,#1f2937,#b45309);"></span>
+          <span>
+            <div class="preset-title">シネマティック</div>
+            <div class="preset-hint">光と影・アンバー</div>
+          </span>
+        </button>
+        <button class="preset-card" data-preset="cheki">
+          <span class="swatch" style="background:linear-gradient(135deg,#f6f5f1,#cbd5e1);"></span>
+          <span>
+            <div class="preset-title">チェキ風</div>
+            <div class="preset-hint">フラッシュ・下広枠</div>
+          </span>
+        </button>
+      </div>
+
+      <div id="adjustDrawer" class="drawer">
+        <div class="slider-item">
+          <div class="slider-meta"><span>明るさ</span><span id="bVal">100%</span></div>
+          <input id="brightness" type="range" min="60" max="145" value="100" />
+        </div>
+        <div class="slider-item">
+          <div class="slider-meta"><span>コントラスト</span><span id="cVal">100%</span></div>
+          <input id="contrast" type="range" min="60" max="150" value="100" />
+        </div>
+        <div class="slider-item">
+          <div class="slider-meta"><span>粒子</span><span id="gVal">100%</span></div>
+          <input id="grainScale" type="range" min="0" max="200" value="100" />
+        </div>
+        <div class="slider-item">
+          <div class="slider-meta"><span>余白</span><span id="pVal">0%</span></div>
+          <input id="padding" type="range" min="0" max="150" value="0" />
+        </div>
+        <div class="drawer-foot">
+          <button id="resetBtn" class="ghost">初期値に戻す</button>
+          <div class="sub-formats">
+            <button id="saveJpegBtn" class="ghost">JPEG</button>
+            <button id="savePngBtn" class="ghost">PNG</button>
+          </div>
+        </div>
+      </div>
+    </section>
   </div>
 
   <div id="saveModal" class="modal" role="dialog" aria-modal="true">
     <div class="modal-card">
-      <div style="font-weight:700;">画像を長押しして保存</div>
-      <p class="note">自動保存できなかった場合は、下の画像を長押しして「写真に追加 / 画像を保存」を選んでね。</p>
+      <div style="font-weight:600; font-size:15px;">画像を長押しして保存</div>
+      <p>共有メニューが出ない環境では、画像を長押しして写真に追加してください。</p>
       <img id="modalImg" alt="保存用プレビュー" />
       <div><button id="closeModalBtn">閉じる</button></div>
     </div>
@@ -215,6 +322,16 @@
 
   <script>
     const fileInput = document.getElementById('fileInput');
+    const pickBtn = document.getElementById('pickBtn');
+    const emptyPickBtn = document.getElementById('emptyPickBtn');
+    const emptyState = document.getElementById('emptyState');
+    const compareBar = document.getElementById('compareBar');
+    const afterBtn = document.getElementById('afterBtn');
+    const beforeBtn = document.getElementById('beforeBtn');
+    const toggleAdjustBtn = document.getElementById('toggleAdjustBtn');
+    const adjustDrawer = document.getElementById('adjustDrawer');
+    const shareSaveBtn = document.getElementById('shareSaveBtn');
+
     const canvas = document.getElementById('canvas');
     const ctx = canvas.getContext('2d', { willReadFrequently: true });
 
@@ -231,80 +348,34 @@
     const offCtx = offCanvas.getContext('2d', { willReadFrequently: true });
 
     let hasImage = false;
+    let showOriginal = false;
     let currentPreset = 'film';
 
     const presetConfigs = {
       film: {
-        bg: '#f4f6f8',
-        defaultPad: 0,
-        defaultBrightness: 106,
-        defaultContrast: 94,
-        asymmetricFrame: false,
-        sat: 0.85,
-        sepia: 0.12,
-        lift: 22,
-        grain: 5,
-        rMul: 1.03,
-        gMul: 1.02,
-        bMul: 1.05,
-        shadowTint: [0.97, 1.00, 1.03],
-        highlightTint: [1.03, 1.01, 0.96],
-        flashBoost: 0.0,
-        glow: 0.0,
-        vignette: 0.0
+        bg: '#f4f6f8', defaultPad: 0, defaultBrightness: 106, defaultContrast: 94,
+        asymmetricFrame: false, sat: 0.85, sepia: 0.12, lift: 22, grain: 5,
+        rMul: 1.03, gMul: 1.02, bMul: 1.05,
+        shadowTint: [0.97, 1.00, 1.03], highlightTint: [1.03, 1.01, 0.96],
+        flashBoost: 0.0, glow: 0.0, vignette: 0.0
       },
       cinema: {
-        bg: '#0c0e12',
-        defaultPad: 0,
-        defaultBrightness: 98,
-        defaultContrast: 114,
-        asymmetricFrame: false,
-        sat: 0.84,
-        sepia: 0.14,
-        lift: 8,
-        grain: 4,
-        rMul: 1.08,
-        gMul: 1.01,
-        bMul: 0.90,
-        shadowTint: [0.92, 0.98, 1.08],
-        highlightTint: [1.12, 1.03, 0.86],
-        flashBoost: 0.0,
-        glow: 0.16,
-        vignette: 0.28
+        bg: '#0c0e12', defaultPad: 0, defaultBrightness: 98, defaultContrast: 114,
+        asymmetricFrame: false, sat: 0.84, sepia: 0.14, lift: 8, grain: 4,
+        rMul: 1.08, gMul: 1.01, bMul: 0.90,
+        shadowTint: [0.92, 0.98, 1.08], highlightTint: [1.12, 1.03, 0.86],
+        flashBoost: 0.0, glow: 0.16, vignette: 0.28
       },
       cheki: {
-        bg: '#f6f5f1',
-        defaultPad: 100,
-        defaultBrightness: 108,
-        defaultContrast: 102,
-        asymmetricFrame: true,
-        sat: 0.92,
-        sepia: 0.04,
-        lift: 14,
-        grain: 5,
-        rMul: 1.04,
-        gMul: 1.02,
-        bMul: 1.08,
-        shadowTint: [0.98, 0.99, 1.04],
-        highlightTint: [1.03, 1.03, 1.06],
-        flashBoost: 0.14,
-        glow: 0.05,
-        vignette: 0.08
+        bg: '#f6f5f1', defaultPad: 100, defaultBrightness: 108, defaultContrast: 102,
+        asymmetricFrame: true, sat: 0.92, sepia: 0.04, lift: 14, grain: 5,
+        rMul: 1.04, gMul: 1.02, bMul: 1.08,
+        shadowTint: [0.98, 0.99, 1.04], highlightTint: [1.03, 1.03, 1.06],
+        flashBoost: 0.14, glow: 0.05, vignette: 0.08
       }
     };
 
-    function clamp(v) {
-      return v < 0 ? 0 : v > 255 ? 255 : v;
-    }
-
-    function drawPlaceholder() {
-      ctx.fillStyle = '#0e131d';
-      ctx.fillRect(0, 0, canvas.width, canvas.height);
-      ctx.fillStyle = '#8b949e';
-      ctx.font = '16px system-ui, sans-serif';
-      ctx.textAlign = 'center';
-      ctx.fillText('まず上のボタンから画像を選択してね', canvas.width / 2, canvas.height / 2);
-    }
+    function clamp(v) { return v < 0 ? 0 : v > 255 ? 255 : v; }
 
     function applyPixelEffects(imageData, cfg, brightness, contrast, grainFactor) {
       const d = imageData.data;
@@ -350,9 +421,7 @@
         g *= cfg.shadowTint[1] * (1 - t) + cfg.highlightTint[1] * t;
         bl *= cfg.shadowTint[2] * (1 - t) + cfg.highlightTint[2] * t;
 
-        r *= cfg.rMul;
-        g *= cfg.gMul;
-        bl *= cfg.bMul;
+        r *= cfg.rMul; g *= cfg.gMul; bl *= cfg.bMul;
 
         if (lift > 0) {
           r = lift + r * liftScale;
@@ -362,14 +431,10 @@
 
         if (grainAmp > 0) {
           const noise = (Math.random() - 0.5) * 2 * grainAmp;
-          r += noise;
-          g += noise;
-          bl += noise;
+          r += noise; g += noise; bl += noise;
         }
 
-        d[i] = clamp(r);
-        d[i + 1] = clamp(g);
-        d[i + 2] = clamp(bl);
+        d[i] = clamp(r); d[i + 1] = clamp(g); d[i + 2] = clamp(bl);
       }
       return imageData;
     }
@@ -379,8 +444,7 @@
         const glowCanvas = document.createElement('canvas');
         glowCanvas.width = Math.max(1, Math.round(w / 4));
         glowCanvas.height = Math.max(1, Math.round(h / 4));
-        const gCtx = glowCanvas.getContext('2d');
-        gCtx.drawImage(targetCtx.canvas, 0, 0, glowCanvas.width, glowCanvas.height);
+        glowCanvas.getContext('2d').drawImage(targetCtx.canvas, 0, 0, glowCanvas.width, glowCanvas.height);
 
         targetCtx.save();
         targetCtx.globalCompositeOperation = 'screen';
@@ -388,7 +452,6 @@
         targetCtx.drawImage(glowCanvas, 0, 0, w, h);
         targetCtx.restore();
       }
-
       if (cfg.vignette > 0) {
         const grad = targetCtx.createRadialGradient(
           w / 2, h / 2, Math.min(w, h) * 0.25,
@@ -412,15 +475,19 @@
       document.getElementById('gVal').textContent = Math.round(grainFactor * 100) + '%';
       document.getElementById('pVal').textContent = Math.round(padScale * 100) + '%';
 
-      if (!hasImage) {
-        drawPlaceholder();
+      if (!hasImage) return;
+
+      const w = offCanvas.width;
+      const h = offCanvas.height;
+
+      if (showOriginal) {
+        canvas.width = w;
+        canvas.height = h;
+        ctx.drawImage(offCanvas, 0, 0);
         return;
       }
 
       const cfg = presetConfigs[currentPreset];
-      const w = offCanvas.width;
-      const h = offCanvas.height;
-
       const srcData = offCtx.getImageData(0, 0, w, h);
       const processed = applyPixelEffects(srcData, cfg, brightness, contrast, grainFactor);
 
@@ -456,11 +523,31 @@
       paddingEl.value = cfg.defaultPad;
     }
 
+    function setCompare(original) {
+      showOriginal = original;
+      beforeBtn.classList.toggle('active', original);
+      afterBtn.classList.toggle('active', !original);
+      render();
+    }
+
+    pickBtn.addEventListener('click', () => fileInput.click());
+    emptyPickBtn.addEventListener('click', () => fileInput.click());
+
+    toggleAdjustBtn.addEventListener('click', () => {
+      adjustDrawer.classList.toggle('open');
+    });
+
+    beforeBtn.addEventListener('click', () => setCompare(true));
+    afterBtn.addEventListener('click', () => setCompare(false));
+
     presetsEl.addEventListener('click', (e) => {
       const btn = e.target.closest('button[data-preset]');
       if (!btn) return;
       currentPreset = btn.dataset.preset;
       presetsEl.querySelectorAll('button').forEach(b => b.classList.toggle('active', b === btn));
+      showOriginal = false;
+      beforeBtn.classList.remove('active');
+      afterBtn.classList.add('active');
       applyPresetDefaults(currentPreset);
       render();
     });
@@ -488,7 +575,15 @@
         offCtx.clearRect(0, 0, offCanvas.width, offCanvas.height);
         offCtx.drawImage(img, 0, 0, offCanvas.width, offCanvas.height);
         URL.revokeObjectURL(url);
+
         hasImage = true;
+        showOriginal = false;
+        emptyState.style.display = 'none';
+        compareBar.style.visibility = 'visible';
+        toggleAdjustBtn.disabled = false;
+        shareSaveBtn.disabled = false;
+        beforeBtn.classList.remove('active');
+        afterBtn.classList.add('active');
         render();
       };
       img.src = url;
@@ -499,8 +594,7 @@
     }
 
     function openLongPressModal(blob) {
-      const url = URL.createObjectURL(blob);
-      modalImg.src = url;
+      modalImg.src = URL.createObjectURL(blob);
       saveModal.classList.add('open');
     }
 
@@ -516,7 +610,7 @@
       setTimeout(() => URL.revokeObjectURL(url), 4000);
     }
 
-    document.getElementById('shareSaveBtn').addEventListener('click', async () => {
+    shareSaveBtn.addEventListener('click', async () => {
       if (!hasImage) return;
       const blob = await toBlobAsync('image/jpeg', 0.92);
       if (!blob) {
@@ -542,7 +636,6 @@
     saveModal.addEventListener('click', (e) => { if (e.target === saveModal) saveModal.classList.remove('open'); });
 
     applyPresetDefaults(currentPreset);
-    drawPlaceholder();
   </script>
 </body>
 </html>
