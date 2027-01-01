@@ -14,6 +14,7 @@
     button { background:#21293a; color:var(--text); border:1px solid #303c52; border-radius:10px; padding:9px 14px; cursor:pointer; font-size:14px; }
     button.active { background:var(--accent); color:#081018; border-color:var(--accent); font-weight:700; }
     button.primary { background:#2ea043; border-color:#2ea043; color:#fff; font-weight:700; }
+    button.share { background:#1f6feb; border-color:#388bfd; color:#fff; font-weight:700; }
     .grid { display:grid; grid-template-columns: 320px 1fr; gap:16px; }
     @media (max-width:780px) { .grid { grid-template-columns:1fr; } }
     .controls label { display:flex; justify-content:space-between; font-size:13px; color:var(--muted); margin-top:12px; }
@@ -21,6 +22,10 @@
     .canvas-box { display:flex; justify-content:center; align-items:center; min-height:280px; background:#090c12; border-radius:12px; padding:12px; overflow:hidden; }
     canvas { max-width:100%; height:auto; border-radius:8px; }
     .note { color:var(--muted); font-size:13px; margin:6px 0 0; }
+    .modal { position:fixed; inset:0; background:rgba(0,0,0,0.82); display:none; align-items:center; justify-content:center; padding:16px; z-index:50; }
+    .modal.open { display:flex; }
+    .modal-card { background:var(--panel); border:1px solid #303c52; border-radius:14px; padding:16px; max-width:440px; width:100%; text-align:center; }
+    .modal-card img { max-width:100%; max-height:60vh; border-radius:10px; margin:10px 0; }
   </style>
 </head>
 <body>
@@ -30,8 +35,11 @@
       <p class="note">画像を選んで雰囲気ボタン・スライダーを動かすとリアルタイムに変化します。</p>
       <div class="row" style="margin-top:12px;">
         <input id="fileInput" type="file" accept="image/*" />
-        <button id="downloadBtn" class="primary">PNGで保存</button>
+        <button id="shareSaveBtn" class="share">写真フォルダーへ保存</button>
+        <button id="saveJpegBtn" class="primary">JPEG保存</button>
+        <button id="savePngBtn">PNG保存</button>
       </div>
+      <p class="note">iPhone/Androidは「写真フォルダーへ保存」から共有メニューの「画像を保存」を選ぶと早いです。</p>
     </div>
 
     <div class="grid">
@@ -62,6 +70,15 @@
     </div>
   </div>
 
+  <div id="saveModal" class="modal" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div style="font-weight:700;">画像を長押しして保存</div>
+      <p class="note">自動保存できなかった場合は、下の画像を長押しして「写真に追加 / 画像を保存」を選んでね。</p>
+      <img id="modalImg" alt="保存用プレビュー" />
+      <div><button id="closeModalBtn">閉じる</button></div>
+    </div>
+  </div>
+
   <script>
     const fileInput = document.getElementById('fileInput');
     const canvas = document.getElementById('canvas');
@@ -70,6 +87,8 @@
     const contrastEl = document.getElementById('contrast');
     const paddingEl = document.getElementById('padding');
     const presetsEl = document.getElementById('presets');
+    const saveModal = document.getElementById('saveModal');
+    const modalImg = document.getElementById('modalImg');
 
     const offCanvas = document.createElement('canvas');
     const offCtx = offCanvas.getContext('2d', { willReadFrequently: true });
@@ -84,9 +103,7 @@
       frame: { bg: '#f4f6f8', pad: 48, sat: 1.00, sepia: 0.00, rMul: 1.00, gMul: 1.00, bMul: 1.00 }
     };
 
-    function clamp(v) {
-      return v < 0 ? 0 : v > 255 ? 255 : v;
-    }
+    function clamp(v) { return v < 0 ? 0 : v > 255 ? 255 : v; }
 
     function drawPlaceholder() {
       ctx.fillStyle = '#111622';
@@ -105,25 +122,19 @@
       const sepia = cfg.sepia;
 
       for (let i = 0; i < d.length; i += 4) {
-        let r = d[i];
-        let g = d[i + 1];
-        let bl = d[i + 2];
+        let r = d[i] * b;
+        let g = d[i + 1] * b;
+        let bl = d[i + 2] * b;
 
-        // 明るさ
-        r *= b; g *= b; bl *= b;
-
-        // コントラスト（128基準）
         r = (r - 128) * c + 128;
         g = (g - 128) * c + 128;
         bl = (bl - 128) * c + 128;
 
-        // 彩度
         const gray = 0.299 * r + 0.587 * g + 0.114 * bl;
         r = gray + (r - gray) * s;
         g = gray + (g - gray) * s;
         bl = gray + (bl - gray) * s;
 
-        // セピアブレンド
         if (sepia > 0) {
           const sr = r * 0.393 + g * 0.769 + bl * 0.189;
           const sg = r * 0.349 + g * 0.686 + bl * 0.168;
@@ -133,7 +144,6 @@
           bl = bl * (1 - sepia) + sb * sepia;
         }
 
-        // プリセット色味
         d[i]     = clamp(r * cfg.rMul);
         d[i + 1] = clamp(g * cfg.gMul);
         d[i + 2] = clamp(bl * cfg.bMul);
@@ -174,6 +184,50 @@
       ctx.drawImage(workCanvas, pad, pad, w, h);
     }
 
+    function toBlobAsync(mime, quality) {
+      return new Promise((resolve) => canvas.toBlob(resolve, mime, quality));
+    }
+
+    function openLongPressModal(blob) {
+      const url = URL.createObjectURL(blob);
+      modalImg.src = url;
+      saveModal.classList.add('open');
+    }
+
+    async function downloadFile(ext, mime, quality) {
+      if (!hasImage) return;
+      const blob = await toBlobAsync(mime, quality);
+      if (!blob) return;
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.download = `moodsnap_${currentPreset}.${ext}`;
+      a.href = url;
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 4000);
+    }
+
+    document.getElementById('shareSaveBtn').addEventListener('click', async () => {
+      if (!hasImage) return;
+      const blob = await toBlobAsync('image/jpeg', 0.92);
+      if (!blob) return;
+      const file = new File([blob], `moodsnap_${currentPreset}.jpg`, { type: 'image/jpeg' });
+
+      if (navigator.canShare && navigator.canShare({ files: [file] })) {
+        try {
+          await navigator.share({ files: [file], title: 'MoodSnap' });
+          return;
+        } catch (err) {
+          if (err && err.name === 'AbortError') return;
+        }
+      }
+      openLongPressModal(blob);
+    });
+
+    document.getElementById('saveJpegBtn').addEventListener('click', () => downloadFile('jpg', 'image/jpeg', 0.92));
+    document.getElementById('savePngBtn').addEventListener('click', () => downloadFile('png', 'image/png', 1));
+    document.getElementById('closeModalBtn').addEventListener('click', () => saveModal.classList.remove('open'));
+    saveModal.addEventListener('click', (e) => { if (e.target === saveModal) saveModal.classList.remove('open'); });
+
     presetsEl.addEventListener('click', (e) => {
       const btn = e.target.closest('button[data-preset]');
       if (!btn) return;
@@ -205,14 +259,6 @@
         render();
       };
       img.src = url;
-    });
-
-    document.getElementById('downloadBtn').addEventListener('click', () => {
-      if (!hasImage) return;
-      const a = document.createElement('a');
-      a.download = `moodsnap_${currentPreset}.png`;
-      a.href = canvas.toDataURL('image/png');
-      a.click();
     });
 
     drawPlaceholder();
